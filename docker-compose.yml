@@ -1,0 +1,10 @@
+services:
+  gop-fixer-ui:
+    build: .
+    container_name: gop-fixer-ui
+    restart: unless-stopped
+    ports:
+      - "7676:7676"
+    environment:
+      PORT: "7676"
+      MAX_UPLOAD_MB: "2000"
