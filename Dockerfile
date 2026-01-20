@@ -1,13 +1,15 @@
-FROM node:20-bullseye-slim
-
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg ca-certificates \
-  && rm -rf /var/lib/apt/lists/*
-
+# deps stage
+FROM node:20-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
 
+# runtime stage
+FROM node:20-alpine
+RUN apk add --no-cache ffmpeg ca-certificates
+
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
 COPY server.js ./
 COPY public ./public
 
